@@ -3148,7 +3148,6 @@ static u8 hci_update_accept_list_sync(struct hci_dev *hdev)
 {
 	struct conn_params *params;
 	u8 num_entries = 0;
-	bool pend_conn, pend_report;
 	bool resolve = true;
 	u8 filter_policy;
 	size_t i, n;
@@ -3229,6 +3228,9 @@ static u8 hci_update_accept_list_sync(struct hci_dev *hdev)
 	}
 
 	for (i = 0; i < n; i++) {
+		struct hci_conn_params *pending;
+		bool keep;
+
 		rcu_read_lock();
 
 		if (hci_conn_hash_lookup_le(hdev, &params[i].addr,
@@ -3237,19 +3239,20 @@ static u8 hci_update_accept_list_sync(struct hci_dev *hdev)
 			continue;
 		}
 
-		pend_conn = hci_pend_le_action_lookup(&hdev->pend_le_conns,
-						      &params[i].addr,
-						      params[i].addr_type);
-		pend_report = hci_pend_le_action_lookup(
-			&hdev->pend_le_reports, &params[i].addr,
-			params[i].addr_type);
+		pending = hci_pend_le_action_lookup(&hdev->pend_le_conns,
+						    &params[i].addr,
+						    params[i].addr_type);
+		if (!pending)
+			pending = hci_pend_le_action_lookup(
+				&hdev->pend_le_reports, &params[i].addr,
+				params[i].addr_type);
 
+		/* During suspend, keep only pending devices that can wake us. */
+		keep = pending && (!hdev->suspended ||
+				   (READ_ONCE(pending->flags) & HCI_CONN_FLAG_REMOTE_WAKEUP));
 		rcu_read_unlock();
 
-		/* If the device is not likely to connect or report,
-		 * remove it from the acceptlist.
-		 */
-		if (!pend_conn && !pend_report) {
+		if (!keep) {
 			hci_le_del_accept_list_sync(hdev, &params[i].addr,
 						    params[i].addr_type);
 			continue;
