@@ -20,6 +20,7 @@
 #include "amdgpu_mode.h"
 #include "amdgpu_dm.h"
 #include "amdgpu_dm_kunit_test_helpers.h"
+#include "mod_power.h"
 
 /* Tests for simple DM callbacks */
 
@@ -1150,6 +1151,74 @@ static void dm_test_apply_delay_nonzero_wait(struct kunit *test)
 	amdgpu_dm_apply_delay_after_dpcd_poweroff(adev, sink);
 }
 
+/* Tests for amdgpu_dm_fill_power_nits_range() */
+
+/**
+ * dm_test_fill_power_nits_range_aux - Test AUX passes the panel nits range
+ * @test: The KUnit test context
+ *
+ * The power module sends max_brightness_millinits to DMUB, which scales the
+ * VESA AUX level with it, so it must be the panel range and not 270 nits
+ */
+static void dm_test_fill_power_nits_range_aux(struct kunit *test)
+{
+	struct amdgpu_dm_backlight_caps caps = {
+		.aux_support = true,
+		.aux_min_input_signal = 1,
+		.aux_max_input_signal = 500,
+	};
+	struct mod_power_init_params init_data;
+
+	memset(&init_data, 0xff, sizeof(init_data));
+	amdgpu_dm_fill_power_nits_range(&caps, &init_data);
+
+	KUNIT_EXPECT_TRUE(test, init_data.use_nits_based_brightness);
+	KUNIT_EXPECT_EQ(test, init_data.panel_min_millinits, 1000U);
+	KUNIT_EXPECT_EQ(test, init_data.panel_max_millinits, 500000U);
+}
+
+/**
+ * dm_test_fill_power_nits_range_aux_bad_range - Test a bad AUX range keeps the default
+ * @test: The KUnit test context
+ */
+static void dm_test_fill_power_nits_range_aux_bad_range(struct kunit *test)
+{
+	struct amdgpu_dm_backlight_caps caps = {
+		.aux_support = true,
+		.aux_min_input_signal = 500,
+		.aux_max_input_signal = 500,
+	};
+	struct mod_power_init_params init_data;
+
+	memset(&init_data, 0xff, sizeof(init_data));
+	amdgpu_dm_fill_power_nits_range(&caps, &init_data);
+
+	KUNIT_EXPECT_FALSE(test, init_data.use_nits_based_brightness);
+	KUNIT_EXPECT_EQ(test, init_data.panel_min_millinits, 0U);
+	KUNIT_EXPECT_EQ(test, init_data.panel_max_millinits, 0U);
+}
+
+/**
+ * dm_test_fill_power_nits_range_pwm - Test PWM keeps the default nits range
+ * @test: The KUnit test context
+ */
+static void dm_test_fill_power_nits_range_pwm(struct kunit *test)
+{
+	struct amdgpu_dm_backlight_caps caps = {
+		.aux_support = false,
+		.aux_min_input_signal = 1,
+		.aux_max_input_signal = 500,
+	};
+	struct mod_power_init_params init_data;
+
+	memset(&init_data, 0xff, sizeof(init_data));
+	amdgpu_dm_fill_power_nits_range(&caps, &init_data);
+
+	KUNIT_EXPECT_FALSE(test, init_data.use_nits_based_brightness);
+	KUNIT_EXPECT_EQ(test, init_data.panel_min_millinits, 0U);
+	KUNIT_EXPECT_EQ(test, init_data.panel_max_millinits, 0U);
+}
+
 static struct kunit_case amdgpu_dm_tests[] = {
 	/* Simple DM callbacks */
 	KUNIT_CASE(dm_test_is_idle),
@@ -1217,6 +1286,10 @@ static struct kunit_case amdgpu_dm_tests[] = {
 	KUNIT_CASE(dm_test_apply_delay_null_sink),
 	KUNIT_CASE(dm_test_apply_delay_zero_wait),
 	KUNIT_CASE(dm_test_apply_delay_nonzero_wait),
+	/* amdgpu_dm_fill_power_nits_range */
+	KUNIT_CASE(dm_test_fill_power_nits_range_aux),
+	KUNIT_CASE(dm_test_fill_power_nits_range_aux_bad_range),
+	KUNIT_CASE(dm_test_fill_power_nits_range_pwm),
 	{}
 };
 
