@@ -3181,6 +3181,8 @@ static int __init amdgpu_init(void)
 {
 	int r;
 
+	amdgpu_dc_debug_mask |= DC_DISABLE_CUSTOM_BRIGHTNESS_CURVE;
+
 	/* Train lockdep on correct lock ordering */
 	amdgpu_lockdep_init();
 
