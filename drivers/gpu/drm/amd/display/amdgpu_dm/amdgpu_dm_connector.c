@@ -625,6 +625,8 @@ void amdgpu_dm_update_connector_after_detect(
 		amdgpu_dm_update_connector_ext_caps(aconnector);
 		amdgpu_dm_set_panel_type(aconnector);
 		amdgpu_dm_update_cacp_caps(aconnector);
+		/* Use the pre-CACP backlight path while CACP can limit brightness. */
+		aconnector->dc_link->panel_config.cacp.cacp_supported = false;
 
 		if (aconnector->hdmi_comp_auto) {
 			if (sink->sink_signal != SIGNAL_TYPE_HDMI_FRL)
