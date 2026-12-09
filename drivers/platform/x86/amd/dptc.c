@@ -451,6 +451,14 @@ static const struct dmi_system_id dptc_dmi_table[] = {
 		.driver_data = (void *)&limits_30w,
 	},
 	{
+		.ident = "ONEXPLAYER X1 mini",
+		.matches = {
+			DMI_MATCH(DMI_BOARD_VENDOR, "ONE-NETBOOK"),
+			DMI_EXACT_MATCH(DMI_BOARD_NAME, "ONEXPLAYER X1 mini"),
+		},
+		.driver_data = (void *)&limits_30w,
+	},
+	{
 		.ident = "ONEXPLAYER X1z",
 		.matches = {
 			DMI_MATCH(DMI_BOARD_VENDOR, "ONE-NETBOOK"),
