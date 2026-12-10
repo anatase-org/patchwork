@@ -206,6 +206,20 @@ static const struct dptc_device_limits limits_maxhh = {
 	},
 };
 
+static const struct dptc_device_limits limits_win_max_3 = {
+	.params = {
+		[DPTC_PPT_PL1_SPL]  = {  1, 20, 40, 120, 120 },
+		[DPTC_PPT_PL2_SPPT] = {  1, 20, 40, 120, 120 },
+		[DPTC_PPT_PL3_FPPT] = {  1, 20, 40, 120, 120 },
+		[DPTC_CPU_TEMP]     = { 60, 70, 95,  95, 100 },
+	},
+	.profiles = {
+		[PLATFORM_PROFILE_LOW_POWER]   = { .vals = { 20, 20, 20, 0 } },
+		[PLATFORM_PROFILE_BALANCED]    = { .vals = { 40, 40, 40, 0 } },
+		[PLATFORM_PROFILE_PERFORMANCE] = { .vals = { 80, 80, 80, 0 } },
+	},
+};
+
 /* Substring matches against boot_cpu_data.x86_model_id; order matters. */
 static const char * const dptc_soc_table[] = {
 	/* AI MAX */
@@ -308,6 +322,14 @@ static const struct dmi_system_id dptc_dmi_table[] = {
 			DMI_MATCH(DMI_PRODUCT_NAME, "G1619-05"),
 		},
 		.driver_data = (void *)&limits_28w,
+	},
+	{
+		.ident = "GPD Win Max 3",
+		.matches = {
+			DMI_EXACT_MATCH(DMI_SYS_VENDOR, "GPD"),
+			DMI_EXACT_MATCH(DMI_PRODUCT_NAME, "G1638-01"),
+		},
+		.driver_data = (void *)&limits_win_max_3,
 	},
 	{
 		.ident = "GPD Duo",
