@@ -201,6 +201,14 @@ static const struct dmi_system_id dmi_table[] = {
 		.driver_data = &gpd_wm2_drvdata,
 	},
 	{
+		/* GPD Win Max 3 */
+		.matches = {
+			DMI_EXACT_MATCH(DMI_SYS_VENDOR, "GPD"),
+			DMI_EXACT_MATCH(DMI_PRODUCT_NAME, "G1638-01"),
+		},
+		.driver_data = &gpd_duo_drvdata,
+	},
+	{
 		// GPD Duo
 		.matches = {
 			DMI_MATCH(DMI_SYS_VENDOR, "GPD"),

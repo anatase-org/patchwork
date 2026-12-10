@@ -26,6 +26,7 @@ Currently the driver supports the following handhelds:
  - GPD Win Max 2 2023 (7840U)
  - GPD Win Max 2 2024 (8840U)
  - GPD Win Max 2 2025 (HX370)
+ - GPD Win Max 3 (G1638-01)
  - GPD Win 4 (6800U)
  - GPD Win 4 (7840U)
  - GPD Micro PC 2
