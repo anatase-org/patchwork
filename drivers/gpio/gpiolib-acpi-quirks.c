@@ -330,6 +330,16 @@ static const struct dmi_system_id gpiolib_acpi_quirks[] __initconst = {
 		},
 	},
 	{
+		/* Spurious wakeups from the GPD Win Max 3 touchpad and touchscreen. */
+		.matches = {
+			DMI_EXACT_MATCH(DMI_SYS_VENDOR, "GPD"),
+			DMI_EXACT_MATCH(DMI_PRODUCT_NAME, "G1638-01"),
+		},
+		.driver_data = &(struct acpi_gpiolib_dmi_quirk) {
+			.ignore_wake = "HTIX5288:00@11,GXTP7380:00@89",
+		},
+	},
+	{
 		/*
 		 * Spurious wakeups from GPIO 11
 		 * Found in BIOS 1.04
