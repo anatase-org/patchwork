@@ -330,6 +330,16 @@ static const struct dmi_system_id gpiolib_acpi_quirks[] __initconst = {
 		},
 	},
 	{
+		/* GPD Win Max 3 uses the same touchpad wakeup quirk. */
+		.matches = {
+			DMI_EXACT_MATCH(DMI_SYS_VENDOR, "GPD"),
+			DMI_EXACT_MATCH(DMI_PRODUCT_NAME, "G1638-01"),
+		},
+		.driver_data = &(struct acpi_gpiolib_dmi_quirk) {
+			.ignore_wake = "PNP0C50:00@8",
+		},
+	},
+	{
 		/*
 		 * Spurious wakeups from GPIO 11
 		 * Found in BIOS 1.04
